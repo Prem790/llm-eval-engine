@@ -1,32 +1,74 @@
-# Developer workflows
+# Development workflow
 
-Use Python 3.11 and [uv](https://docs.astral.sh/uv/getting-started/installation/) from the repository root. Commands work in PowerShell and Bash. Initial setup downloads tools. No environment file is needed.
+Use Git Bash at the repository root with uv and Python 3.11. Windows and
+Linux CI target Python 3.11. The package declares Python 3.11 or newer.
+Use one command at a time and stop on unexpected failures.
 
-```sh
-uv sync
-uv run llm-eval --version
-uv run ruff format --check .
-uv run ruff check .
-uv run mypy
-uv run pytest -q
+## Lockfile maintenance
+
+Use the existing `uv.lock` for normal setup. After intentional dependency
+edits, run `uv lock --python 3.11`. Review the changes for expected
+sources, hashes, versions, platform markers and transitive changes. Include
+the reviewed file with the dependency changes when submitting them.
+Never regenerate a missing lock in CI. A missing or stale lock on a normal
+checkout requires investigation. See [uv locking](https://docs.astral.sh/uv/concepts/projects/sync/).
+
+## Local verification
+
+```bash
+uv --version
+uv lock --check
+uv sync --locked --python 3.11
+uv run --locked llm-eval --help
+uv run --locked llm-eval --version
+uv run --locked pre-commit validate-config
+uv run --locked pre-commit run --all-files
+```
+
+Expect help with --version, version 0.1.0.dev0 and successful hooks.
+The optional command `uv run --locked pre-commit install` modifies local Git
+hooks. Review any existing hooks before installing. The all-files run
+uses Git's tracked file list. The standalone checks below also cover
+untracked source and tests. Local hooks use uv on PATH and the project
+environment. Run them before switching to a non-editable install.
+
+## CI parity
+
+```bash
+uv sync --locked --python 3.11 --no-editable --reinstall-package llm-eval-engine
+uv run --no-sync pre-commit validate-config
+uv run --no-sync ruff format --check .
+uv run --no-sync ruff check .
+uv run --no-sync mypy
+uv run --no-sync pytest --cov=llm_eval --cov-report=term-missing
 uv build
+uv export --locked --no-emit-project --format requirements-txt --output-file .local-deps.txt
+uv run --no-sync pip-audit --no-deps --disable-pip -r .local-deps.txt
 ```
 
-For CI parity use `uv sync --no-editable` and `uv run --no-sync pytest`. Reinstall after changing source in this mode. Run the dependency check with
+Expect clean formatting, lint and type output, four passing CLI tests,
+a coverage summary, a source archive and wheel under dist/, and no known
+vulnerabilities reported for the exported dependencies. Coverage is
+informational. Subprocess execution may be absent from the coverage report.
+Setup, isolated builds and advisory lookups may require network access.
+The tests themselves need no network, credentials, database or inference.
 
-```sh
-uv export --no-emit-project --format requirements-txt --output-file .local-deps.txt
-uvx pip-audit --no-deps --disable-pip -r .local-deps.txt
-```
+CI starts on fresh runners. Locally, reinstall after source edits to avoid
+testing stale installed code. Keep --no-sync for these steps so uv does
+not switch back to editable mode. Restore development mode afterwards
+with `uv sync --locked --python 3.11`.
 
-Review findings and upgrade affected packages deliberately. The export covers resolved project and development dependencies. The audit needs network access.
+## Troubleshooting and review
 
-## Debugging
-
-Check `uv run python --version` when sync selects an unexpected interpreter. If the command is missing, check project.scripts in pyproject.toml and resync. Run `uv run pytest -x -vv` to inspect the first failure. Use sanitised fixtures for reproductions. Fix formatting with `uv run ruff format .` and review the diff.
-
-## Contribution and release
-
-Branch from main with feat/, fix/, docs/ or chore/. Use conventional commits such as `test(cli): verify installed entry point`. Include purpose, behaviour, changed files, checks and limitations in the PR. Disclose security concerns privately to the maintainer without including sensitive payloads in public issues.
-
-CI builds local distributions only. No release or deployment runs. Before publishing, confirm package ownership and licence, review dependency pins, test a clean wheel install and document rollback.
+- For interpreter problems run `uv run --no-sync python --version`.
+  For missing commands inspect project.scripts and repeat the installation.
+- Isolate a test failure with `uv run --no-sync pytest -x -vv`.
+  To deliberately reformat, run `uv run --no-sync ruff format .` and review edits.
+- Treat network or audit service errors as incomplete verification. For
+  findings, review the dependency chain and update deliberately. The
+  [audit](https://github.com/pypa/pip-audit) covers exported dependencies.
+  Isolated build tools and the CI bootstrap environment are outside that scope.
+- Record platform, versions, outcomes, skipped steps and sanitised errors.
+  Follow CONTRIBUTING.md and SECURITY.md. CI builds locally only. Publication
+  requires explicit approval, confirmation that both archives include LICENSE,
+  package ownership review, a clean wheel installation and a rollback plan.

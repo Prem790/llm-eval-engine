@@ -1,22 +1,23 @@
 # llm-eval-engine
 
-An open-source, local-first regression testing engine that turns reviewed AI application failures into reproducible behavioural tests and automatically enforces release quality through CI/CD.
-
-**Stage: M1, engineering foundation.** Only CLI help and version reporting are implemented. Evaluation, trace imports and release rules are planned. The GitHub slug uses `evel`. The Python distribution uses `llm-eval-engine`, the import is `llm_eval`, and the command is `llm-eval`.
+LLM Eval Engine aims to turn reviewed AI failures into repeatable regression tests. This development build exposes CLI help and version reporting. Trace import, evaluation and release gates are planned.
 
 ## Try the checkout
 
-From the repository root with Python 3.11 and uv installed, run
+Use Python 3.11 and uv from the repository root. These commands require
+`uv.lock`. If it is missing or stale, see [lockfile maintenance](WORKFLOWS.md#lockfile-maintenance).
 
 ```sh
-uv sync
-uv run llm-eval --help
-uv run llm-eval --version
-uv run pytest
+uv sync --locked --python 3.11
+uv run --locked llm-eval --help
+uv run --locked llm-eval --version
+uv run --locked pytest
 ```
 
 Expected version output is `llm-eval 0.1.0.dev0`. The first sync needs network access. No model key or database is needed. This package has not been published.
 
-Start with the [project brief](PROJECT.md), [code map](CODEBASE.md) and [developer workflows](WORKFLOWS.md). See the [roadmap](ROADMAP.md) for the first regression demo and [research notes](docs/research.md) for alternatives.
+See the [code map](CODEBASE.md), [developer workflows](WORKFLOWS.md) and [contribution guide](CONTRIBUTING.md).
 
-Proposed licence is MIT, pending owner selection. No licence grant has been added.
+## Licence
+
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 Prem Jadwani.

@@ -16,3 +16,11 @@ build/
 traces/
 .eval-runs/
 .local-deps.txt
+
+# Local planning and development notes
+/AGENTS.md
+/PROJECT.md
+/MEMORY.md
+/DECISIONS.md
+/ROADMAP.md
+/docs/research.md
