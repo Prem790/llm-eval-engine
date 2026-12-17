@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.local/
+traces/
+.eval-runs/
+.local-deps.txt
+
+# Local planning and development notes
+/AGENTS.md
+/PROJECT.md
+/MEMORY.md
+/DECISIONS.md
+/ROADMAP.md
+/docs/research.md
