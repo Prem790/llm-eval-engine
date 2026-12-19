@@ -60,6 +60,12 @@ with `uv sync --locked --python 3.11`.
 
 ## Troubleshooting and review
 
+For changes to the [proposed specifications](docs/README.md), preview Markdown
+and Mermaid diagrams, follow relative links and trace each requirement to
+an acceptance scenario or planned test. Compare the sample fields, decision
+matrix and CLI outcomes together. Treat future command examples as design
+material until their implementation is available.
+
 - For interpreter problems run `uv run --no-sync python --version`.
   For missing commands inspect project.scripts and repeat the installation.
 - Isolate a test failure with `uv run --no-sync pytest -x -vv`.
