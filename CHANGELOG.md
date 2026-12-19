@@ -4,6 +4,9 @@
 
 ### Added
 
+- [Proposed v0.1 specifications](docs/README.md), architecture decisions and
+  acceptance scenarios for contributors.
+
 - MIT licence and corresponding Python package metadata.
 - Python package and CLI foundation.
 - CLI tests for default help, explicit help, version and invalid options.

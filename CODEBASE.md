@@ -37,3 +37,17 @@ CI installs the distribution non-editably on each platform. The commands in
 WORKFLOWS.md use that environment for quality checks and tests. The audit
 reads the exported dependency list from ignored .local-deps.txt. Generated
 packages in dist/ and local coverage data are also ignored.
+
+## Proposed design documentation
+
+The [documentation index](docs/README.md) maps each specification and
+decision record to its responsibility. These files describe future behaviour.
+
+| Directory | Responsibility |
+| --- | --- |
+| docs/product/ | Requirements and scope |
+| docs/architecture/ | Component boundaries, execution budgets, operator reconciliation, data contracts, external trust and protected CI inputs |
+| docs/architecture/decisions/ | Architecture decisions, alternatives and review triggers |
+| docs/specifications/ | Adapter, evaluator, comparison and CLI contracts |
+| docs/testing/ | Requirements traceability, target workloads, policy guards and separate recorded and HTTP recovery fixtures |
+| docs/integrations/ | Consumer examples and ownership boundaries |
